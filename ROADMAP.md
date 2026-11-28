@@ -20,6 +20,22 @@ Estimativa em pontos (1 = ~meio dia).
 > Fase 2, e o histórico de pedidos de Fase 3/5, não-prioritários por ora — marcados 🔄
 > abaixo, sem apagar o que já foi feito.
 
+> **Nota de decisão de produto (2026-11-28) — substitui a de 2026-09-19:** a venda passa a
+> ser feita **toda no site, hospedado na Hostinger** (`verticebooks.com.br`, ver
+> `.hostinger/site.json`), com o **Mercado Pago** como intermediário de pagamento. A
+> **Kiwify sai** do plano e o **Asaas fica descartado** (o código de `asaas.server.ts` e do
+> webhook continua no repositório só como referência para a integração nova). Com isso, a
+> Fase 2 volta a ser o caminho crítico, agora com Mercado Pago, e a Fase 2B (Kiwify) fica
+> 🔄. O que a Kiwify faria sozinha (hospedar e liberar o arquivo, e-mail de acesso, nota
+> fiscal, cupom) volta a ser responsabilidade do site — ver V-203 a V-207.
+>
+> **Situação em 2026-11-28:**
+> - **Empresa:** CNPJ aberto; falta só incluir o CNAE da atividade de e-books/produtos
+>   digitais (pré-requisito da conta Mercado Pago no CNPJ e da emissão de nota — V-206).
+> - **Coleção Estante do Empresário:** e-books #01 a #09 e o Checklist de Abertura de
+>   Empresa revisados e aprovados para publicar; #10 em produção; #11 a #26 no backlog
+>   (fluxo e status no ClickUp, tarefa-mãe "Coleção Estante do Empresário — 26 e-books").
+
 ---
 
 ## Fase 0 — Fundação (concluído)
@@ -65,32 +81,32 @@ Estimativa em pontos (1 = ~meio dia).
 | PC-04 | Convenção de nomenclatura e organização dos arquivos-fonte antes do upload em Storage | ⬜ | P1 | 1 | Precisa bater com o path `/deliverables/{slug}/...` usado em `storage.rules` (V-203) |
 | PC-05 | Priorizar e desenvolver as próximas ideias do backlog (Estante do CEO/CFO, novos e-books/templates) | ⬜ | P2 | — | Backlog vivo no ClickUp (tarefa "Ideias"), sem prazo fixo |
 
-## Fase 2 — Pagamento e Entrega Digital própria (🔄 substituída pela Kiwify, ver Fase 2B)
+## Fase 2 — Pagamento e Entrega Digital no site, via Mercado Pago (P0, reativada em 2026-11-28)
 
 | # | Issue | Status | Prioridade | Est. | Nota |
 |---|---|---|---|---|---|
-| V-201 | Integração de pagamento (checkout, Pix/cartão/boleto) | 🔄 | — | 5 | **Substituído pela Kiwify (2026-09-19)**. Ficou implementado com Asaas (`src/lib/asaas.server.ts` + `createOrder` em `orders.functions.ts`, UI em `carrinho.tsx`), mas nunca chegou a rodar uma cobrança real em produção. Código mantido, desligado da navegação. |
-| V-202 | Webhook de confirmação → criar pedido e liberar acesso | 🔄 | — | 3 | **Substituído pela Kiwify (2026-09-19)**. `src/routes/api.webhooks.asaas.ts` existe e o webhook chegou a ser cadastrado na Asaas (id `131fcdd0-495c-49e8-ba48-751350a50a74`), mas não foi testado com evento real nem ligado à liberação de acesso. |
-| V-203 | Storage privado dos arquivos + links assinados temporários | 🔄 | — | 3 | **Substituído pela Kiwify (2026-09-19)** — é ela quem hospeda e libera o arquivo comprado agora. |
-| V-204 | Limite de downloads por pedido e log de auditoria | 🔄 | — | 2 | Feito pela Kiwify. |
-| V-205 | E-mail transacional: confirmação de compra + acesso | 🔄 | — | 2 | Feito pela Kiwify. |
-| V-206 | Emissão/registro fiscal e recibo em PDF | 🔄 | — | 3 | Feito pela Kiwify. |
-| V-207 | Cupons reais no banco (validade, uso único, % ou fixo) | 🔄 | — | 2 | A Kiwify tem cupom próprio; carrinho/cupom do site ficam desativados junto com o resto do checkout. |
+| V-201 | Integração de pagamento **Mercado Pago** (checkout, Pix/cartão/boleto) | ⬜ | P0 | 5 | **Reativado em 2026-11-28 com Mercado Pago** (Asaas descartado). Reaproveitar `createOrder` em `orders.functions.ts` e a UI de `carrinho.tsx`; `src/lib/asaas.server.ts` serve só de referência. Credenciais só em variáveis de ambiente. Depende da conta Mercado Pago no CNPJ (falta o CNAE). |
+| V-202 | Webhook de confirmação → criar pedido e liberar acesso | ⬜ | P0 | 3 | Reativado (Mercado Pago). O webhook Asaas (`api.webhooks.asaas.ts`, id `131fcdd0-495c-49e8-ba48-751350a50a74`) nunca foi testado com evento real; fazer o equivalente para as notificações do Mercado Pago e ligar à liberação de acesso. |
+| V-203 | Storage privado dos arquivos + links assinados temporários | ⬜ | P0 | 3 | Reativado: sem Kiwify, o site volta a hospedar e liberar o arquivo comprado. |
+| V-204 | Limite de downloads por pedido e log de auditoria | ⬜ | P1 | 2 | Reativado (antes ficaria com a Kiwify). |
+| V-205 | E-mail transacional: confirmação de compra + acesso | ⬜ | P0 | 2 | Reativado (antes ficaria com a Kiwify). |
+| V-206 | Emissão/registro fiscal e recibo em PDF | ⬜ | P0 | 3 | Reativado (antes ficaria com a Kiwify). Depende da inclusão do CNAE no CNPJ. |
+| V-207 | Cupons reais no banco (validade, uso único, % ou fixo) | ⬜ | P2 | 2 | Reativado; não bloqueia a primeira venda. |
 
-## Fase 2B — Vender via Kiwify (P0, decisão 2026-09-19)
+## Fase 2B — Vender via Kiwify (🔄 substituída em 2026-11-28 pelo checkout Mercado Pago no site)
 
 | # | Issue | Status | Prioridade | Est. | Nota |
 |---|---|---|---|---|---|
-| K-001 | Cadastrar cada produto na Kiwify (nome, preço, descrição, arquivo de entrega) | ⬜ | P0 | — | Bloqueado por `PC-02`: a Kiwify também precisa do arquivo real pra vender, não só o site. Pode ser feito aos poucos, um produto por vez, assim que o arquivo dele ficar pronto. |
-| K-002 | Colar o link de checkout de cada produto no campo `Product.kiwifyUrl` (Firestore) | ⬜ | P0 | 1 | Código já pronto (PR #5): sem o link, o botão mostra "Em breve"; com o link, vira "Comprar na Kiwify" sozinho. Atualização manual pelo Firebase Console, produto a produto, conforme forem sendo cadastrados na Kiwify. |
-| K-003 | Webhook Kiwify → Firestore, só para registro interno de vendas (opcional) | ⬜ | P3 | 2 | Não bloqueia a venda — a Kiwify já entrega tudo sozinha. Só faria sentido se quiser ver vendas dentro do próprio painel/admin do site no futuro. |
+| K-001 | Cadastrar cada produto na Kiwify (nome, preço, descrição, arquivo de entrega) | 🔄 | — | — | Bloqueado por `PC-02`: a Kiwify também precisa do arquivo real pra vender, não só o site. Pode ser feito aos poucos, um produto por vez, assim que o arquivo dele ficar pronto. |
+| K-002 | Colar o link de checkout de cada produto no campo `Product.kiwifyUrl` (Firestore) | 🔄 | — | 1 | Código já pronto (PR #5): sem o link, o botão mostra "Em breve"; com o link, vira "Comprar na Kiwify" sozinho. Atualização manual pelo Firebase Console, produto a produto, conforme forem sendo cadastrados na Kiwify. |
+| K-003 | Webhook Kiwify → Firestore, só para registro interno de vendas (opcional) | 🔄 | — | 2 | Não bloqueia a venda — a Kiwify já entrega tudo sozinha. Só faria sentido se quiser ver vendas dentro do próprio painel/admin do site no futuro. |
 
 ## Fase 3 — Experiência do Cliente (P1)
 
 | # | Issue | Status | Prioridade | Est. | Nota |
 |---|---|---|---|---|---|
-| V-301 | "Meus produtos" e "Downloads" com dados reais | 🔄 | — | 2 | **Deprioritizado (2026-09-19)** — a área de membros da Kiwify já cobre isso. `conta.tsx` continua com `products.slice(0,3)` mockado; revisitar só se quiser unificar a experiência no site futuramente. |
-| V-302 | Histórico de pedidos com status e reenvio de acesso | 🔄 | — | 2 | **Deprioritizado (2026-09-19)** — histórico de compra fica na Kiwify por enquanto. |
+| V-301 | "Meus produtos" e "Downloads" com dados reais | ⬜ | P1 | 2 | Reativado em 2026-11-28 (sem Kiwify não há área de membros externa). `conta.tsx` ainda usa `products.slice(0,3)` mockado. |
+| V-302 | Histórico de pedidos com status e reenvio de acesso | ⬜ | P1 | 2 | Reativado em 2026-11-28. |
 | V-303 | Favoritos persistidos por usuário | ⬜ | P2 | 1 | |
 | V-304 | Edição de dados, senha e preferências de comunicação | ⬜ | P2 | 2 | |
 | V-305 | Central de suporte com ticket por pedido | ⬜ | P2 | 3 | |
@@ -114,7 +130,7 @@ Estimativa em pontos (1 = ~meio dia).
 | # | Issue | Status | Prioridade | Est. |
 |---|---|---|---|---|
 | V-501 | Painel admin: CRUD de produtos e upload de arquivos | ⬜ | P1 | 5 |
-| V-502 | Gestão de pedidos, reembolsos e revogação de acesso — 🔄 deprioritizado (2026-09-19): painel já existe na Kiwify | 🔄 | — | 3 |
+| V-502 | Gestão de pedidos, reembolsos e revogação de acesso — reativado em 2026-11-28 (sem Kiwify) | ⬜ | P1 | 3 |
 | V-503 | Gestão de cupons e campanhas | ⬜ | P2 | 2 |
 | V-504 | Dashboard de vendas (receita, ticket médio, top produtos) | ⬜ | P2 | 3 |
 | V-505 | Exportação CSV de pedidos e clientes | ⬜ | P3 | 1 |
@@ -129,7 +145,7 @@ Estimativa em pontos (1 = ~meio dia).
 | V-604 | Estados de erro/vazio/carregamento em todas as rotas | ⬜ | P1 | 2 | |
 | V-605 | LGPD: política de privacidade, termos, consentimento de cookies | ✅ | P0 | 2 | `politica-de-privacidade.tsx`, `termos-de-uso.tsx`, `CookieConsent.tsx` |
 | V-606 | Scan de segurança e revisão de regras Firestore/Storage | 🔶 | P0 | 2 | `firestore.rules` já modelado com boas práticas (claims, owner-only); falta revisão formal + `storage.rules` de arquivos pagos |
-| V-607 | Domínio próprio, publicação e monitoramento | ⬜ | P1 | 1 | |
+| V-607 | Domínio próprio, publicação e monitoramento | 🔶 | P1 | 1 | Hospedagem decidida: Hostinger, domínio `verticebooks.com.br` (`.hostinger/site.json`). Falta confirmar SSL/monitoramento. |
 
 ## Fase 7 — Expansão (P3)
 
@@ -145,19 +161,27 @@ Estimativa em pontos (1 = ~meio dia).
 
 ## Marcos
 
-1. **MVP comercial via Kiwify** — Fase 1B (conteúdo real dos produtos) + Fase 2B (cadastro na Kiwify + `kiwifyUrl`). *Esse é o caminho crítico atual: o site (Fase 0/1) já está pronto como vitrine; o que falta é ter arquivo de entrega real produto a produto e cadastrá-lo na Kiwify — os dois podem andar juntos, produto por produto, sem esperar os 12 ficarem prontos de uma vez.*
-2. **Loja completa** — Fases 3, 4 e 5 (o que não foi deprioritizado pela Kiwify).
+1. **MVP comercial no site (Hostinger + Mercado Pago)** — Fase 1B (conteúdo real) + Fase 2 com Mercado Pago (V-201, V-202, V-203, V-205, V-206). *Caminho crítico atual: os produtos já existem e foram aprovados; o que falta é cobrar e entregar dentro do site.*
+2. **Loja completa** — Fases 3, 4 e 5.
 3. **Escala** — Fases 6 e 7.
-4. *(Arquivada por ora)* Checkout e entrega própria (Fase 2 original) — fica no repositório, desativada, caso um dia valha a pena voltar a ter isso no site em vez da Kiwify.
+4. *(Arquivadas)* Kiwify (Fase 2B, decisão de 2026-09-19) e Asaas (gateway da Fase 2 original), ambas substituídas em 2026-11-28.
 
-## Sequência recomendada (atualizada — 2026-09-19, pivot para Kiwify)
+## Sequência recomendada (atualizada — 2026-11-28, Hostinger + Mercado Pago)
+
+1. Incluir o CNAE de e-books/produtos digitais no CNPJ (fora do código; destrava conta Mercado Pago e nota fiscal).
+2. Abrir/validar a conta Mercado Pago no CNPJ e gerar as credenciais de teste e produção.
+3. `V-201` + `V-202` — checkout Mercado Pago e webhook de confirmação → pedido pago.
+4. `V-203` + `V-205` — arquivo em storage privado e e-mail de acesso após o pagamento.
+5. `V-206` — nota fiscal por venda.
+6. Cadastrar no catálogo os itens aprovados da Coleção Estante do Empresário (#01–#09 + Checklist).
+7. Compra de teste ponta a ponta antes de divulgar (base do `V-601`).
+8. `V-606` — revisão de segurança das regras Firestore/Storage (agora com arquivos pagos no Storage, sobe de importância).
+9. `V-301`/`V-302`/`V-502` — área do cliente e gestão de pedidos, que deixaram de ser cobertas pela Kiwify.
+
+### Histórico — sequência de 2026-09-19 (pivot para Kiwify, substituída)
 
 1. ~~`V-106`, `V-401`, `V-103`, `V-102` (parte 1)~~ ✅ feitos — ver notas nas fases acima.
 2. ~~Mockups únicos por produto (12 capas editoriais)~~ ✅ feito (PR #5).
-3. ~~Preparar o site para vender via Kiwify (`kiwifyUrl`, botões, carrinho/Asaas desativados do menu)~~ ✅ feito (PR #5) — falta só o dado, não código.
+3. ~~Preparar o site para vender via Kiwify (`kiwifyUrl`, botões, carrinho/Asaas desativados do menu)~~ ✅ feito (PR #5).
 4. ~~`PC-02` — criar os arquivos reais dos 10 produtos pagos que faltavam~~ ✅ feito — os 12 produtos do catálogo têm conteúdo real em `deliverables/`.
-5. **`K-001`/`K-002` — cadastrar cada produto na Kiwify e colar o link de checkout no Firestore.** Agora é o item que bloqueia a venda; só 2 dos 12 produtos (Fluxo de Caixa, DRE Gerencial) estão cadastrados lá hoje. Pode ser feito produto a produto, sem ordem obrigatória — o Kit Financeiro Empresarial (R$349, o item de maior ticket) já tem as 4 peças prontas.
-6. `PC-01` — fechar a revisão por contador/advogado do Checklist gratuito.
-7. `V-606` — revisão de segurança das regras Firestore/Storage (ainda vale, independente da Kiwify).
-8. `V-501` — painel admin de produtos (CRUD, upload) — útil mesmo com a Kiwify cuidando do pagamento, pra não depender de editar Firestore na mão.
-9. Reavaliar depois do MVP: `V-201`–`V-207` (retomar checkout próprio, se um dia fizer sentido tirar a taxa da Kiwify) e `V-301`/`V-302`/`V-502` (unificar histórico de pedidos no site).
+5. ~~`K-001`/`K-002` — cadastrar cada produto na Kiwify~~ 🔄 substituído em 2026-11-28 (só 2 dos 12 chegaram a ser cadastrados lá).
